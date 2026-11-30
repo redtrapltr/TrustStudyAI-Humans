@@ -1,0 +1,1691 @@
+<title>Human–AI Interaction Study</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+
+<style>
+  :root {
+    --bg: #FAFAF7;
+    --surface: #FFFFFF;
+    --surface-2: #F3F2EC;
+    --fg: #1a1a1a;
+    --fg-muted: #6B6B66;
+    --fg-soft: #9C9C96;
+    --border: #E5E3DA;
+    --border-strong: #D1CFC3;
+    --accent: #2C7F80;
+    --accent-hover: #1F6364;
+    --accent-soft: #E6F0F0;
+    --danger: #B84242;
+    --warn: #C87A2C;
+    --ok: #4A8B5A;
+    --focus: #2C7F80;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --shadow: 0 1px 2px rgba(20,20,20,.04), 0 2px 6px rgba(20,20,20,.04);
+    --shadow-lg: 0 4px 16px rgba(20,20,20,.08);
+    --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0E1A2B;
+      --surface: #142238;
+      --surface-2: #1A2C44;
+      --fg: #F0F0E8;
+      --fg-muted: #A8ADB5;
+      --fg-soft: #7A8089;
+      --border: #263A54;
+      --border-strong: #35496A;
+      --accent: #5CBDBF;
+      --accent-hover: #7DD1D3;
+      --accent-soft: #1A3030;
+      --danger: #E07878;
+      --warn: #D99858;
+      --ok: #74B587;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 2px 6px rgba(0,0,0,.2);
+      --shadow-lg: 0 4px 20px rgba(0,0,0,.4);
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0E1A2B;
+    --surface: #142238;
+    --surface-2: #1A2C44;
+    --fg: #F0F0E8;
+    --fg-muted: #A8ADB5;
+    --fg-soft: #7A8089;
+    --border: #263A54;
+    --border-strong: #35496A;
+    --accent: #5CBDBF;
+    --accent-hover: #7DD1D3;
+    --accent-soft: #1A3030;
+    --danger: #E07878;
+    --warn: #D99858;
+    --ok: #74B587;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 2px 6px rgba(0,0,0,.2);
+    --shadow-lg: 0 4px 20px rgba(0,0,0,.4);
+    color-scheme: dark;
+  }
+
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #root {
+    min-height: 100%;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  button { font-family: inherit; }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 720px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .shell-wide { max-width: 860px; }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13px;
+    color: var(--fg-muted);
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 5;
+    box-shadow: var(--shadow);
+  }
+
+  .topbar-group {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .topbar-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .topbar-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--fg-soft);
+    font-weight: 600;
+  }
+
+  .topbar-value {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--fg);
+    font-weight: 500;
+  }
+
+  .partner-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px 8px 8px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    border: 1.5px solid var(--accent);
+  }
+
+  .partner-chip-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .partner-chip-avatar svg { display: block; }
+
+  .partner-chip-label {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+    gap: 1px;
+  }
+
+  .partner-chip-label .main {
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .partner-chip-label .sub {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    opacity: .75;
+  }
+
+  .partner-banner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 20px;
+    background: var(--accent-soft);
+    border: 1.5px solid var(--accent);
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+  }
+
+  .partner-banner .avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .partner-banner .info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  .partner-banner .info .eyebrow-xs {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    color: var(--accent);
+    font-weight: 700;
+    opacity: .8;
+  }
+
+  .partner-banner .info .name {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-top: 1px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 36px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-tight { padding: 24px; }
+  .card-pad { padding: 48px 40px; }
+
+  h1.h-hero {
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 12px;
+    text-wrap: balance;
+    line-height: 1.15;
+  }
+
+  h2.h-section {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 0 0 8px;
+    text-wrap: balance;
+  }
+
+  h3.h-sub {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0 0 8px;
+    letter-spacing: .01em;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+
+  p { margin: 0 0 12px; color: var(--fg-muted); }
+  p:last-child { margin-bottom: 0; }
+  p.lead { color: var(--fg); font-size: 16px; }
+
+  strong { color: var(--fg); font-weight: 600; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 28px;
+    border-radius: var(--radius);
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: white;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background .15s, transform .05s;
+    font-family: inherit;
+  }
+
+  .btn:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled {
+    background: var(--surface-2);
+    border-color: var(--border);
+    color: var(--fg-soft);
+    cursor: not-allowed;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--fg);
+    border-color: var(--border-strong);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+  }
+
+  .btn-lg { padding: 18px 36px; font-size: 17px; }
+
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-top: 24px;
+  }
+
+  .slider-stage {
+    background: var(--surface-2);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    margin: 24px 0;
+    border: 1px solid var(--border);
+  }
+
+  .slider-readout {
+    display: flex;
+    justify-content: space-around;
+    gap: 16px;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+
+  .slider-readout-item .n {
+    font-family: var(--font-mono);
+    font-size: 42px;
+    font-weight: 600;
+    color: var(--fg);
+    line-height: 1;
+    display: block;
+  }
+
+  .slider-readout-item .l {
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--fg-soft);
+    font-weight: 600;
+    margin-top: 6px;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    background: var(--border);
+    border-radius: 999px;
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    border: 3px solid var(--surface);
+    box-shadow: 0 2px 6px rgba(0,0,0,.2);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    border: 3px solid var(--surface);
+  }
+
+  .slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--fg-soft);
+  }
+
+  .step-pill {
+    display: inline-flex;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--fg-soft);
+    padding: 4px 10px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    letter-spacing: .04em;
+  }
+
+  .thinking {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 48px 20px;
+    text-align: center;
+  }
+
+  .dot-pulse {
+    display: flex;
+    gap: 6px;
+  }
+
+  .dot-pulse span {
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 1.2s infinite ease-in-out;
+  }
+  .dot-pulse span:nth-child(2) { animation-delay: .2s; }
+  .dot-pulse span:nth-child(3) { animation-delay: .4s; }
+  @keyframes pulse { 0%,80%,100% { transform: scale(.4); opacity: .3 } 40% { transform: scale(1); opacity: 1 } }
+
+  .result-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 24px;
+    background: var(--surface-2);
+    border-radius: var(--radius);
+    margin: 24px 0;
+    border: 1px solid var(--border);
+  }
+
+  @media (min-width: 560px) {
+    .result-row { grid-template-columns: 1fr 1fr 1fr; }
+  }
+
+  .result-cell {
+    text-align: center;
+  }
+
+  .result-cell .n {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--fg);
+    line-height: 1;
+  }
+  .result-cell .l {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--fg-soft);
+    margin-top: 6px;
+    font-weight: 600;
+  }
+  .result-cell.betrayal .n { color: var(--danger); }
+  .result-cell.gain .n { color: var(--ok); }
+
+  .apology-box {
+    background: var(--surface-2);
+    border-radius: var(--radius-lg);
+    padding: 24px 28px;
+    margin: 24px 0;
+    text-align: left;
+    position: relative;
+    border-left: 3px solid var(--accent);
+  }
+
+  .apology-text {
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--fg);
+    margin: 0;
+    font-weight: 400;
+  }
+
+  .apology-partner {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--fg-soft);
+    font-weight: 600;
+    margin-bottom: 14px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .apology-partner::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .face-stage {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+
+  .face-placeholder {
+    width: min(360px, 60vw);
+    aspect-ratio: 1;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, #3a3a40, #1a1a20);
+    color: #999;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .face-placeholder svg {
+    width: 70%;
+    height: 70%;
+  }
+
+  .face-caption {
+    position: fixed;
+    bottom: 32px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #555;
+    letter-spacing: .1em;
+  }
+
+  .yesno {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 32px;
+  }
+
+  .yesno button {
+    padding: 32px;
+    font-size: 20px;
+    font-weight: 600;
+    background: var(--surface);
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    color: var(--fg);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .15s;
+  }
+
+  .yesno button:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .form-group {
+    margin-bottom: 24px;
+  }
+
+  .form-label {
+    display: block;
+    font-weight: 600;
+    color: var(--fg);
+    margin-bottom: 12px;
+    font-size: 15px;
+  }
+
+  .likert {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .likert button {
+    flex: 1;
+    min-width: 36px;
+    padding: 10px 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--fg);
+    cursor: pointer;
+    transition: all .1s;
+  }
+
+  .likert button:hover { border-color: var(--accent); }
+  .likert button.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+
+  .choice-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .choice-row button {
+    padding: 14px 18px;
+    text-align: left;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--fg);
+    cursor: pointer;
+  }
+
+  .choice-row button:hover { border-color: var(--accent); }
+  .choice-row button.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--fg);
+    font-family: inherit;
+    font-size: 14px;
+    min-height: 80px;
+    resize: vertical;
+  }
+
+  pre.data-dump {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    overflow: auto;
+    max-height: 280px;
+    white-space: pre;
+    color: var(--fg-muted);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  .note {
+    padding: 12px 16px;
+    background: var(--surface-2);
+    border-left: 3px solid var(--warn);
+    border-radius: 4px;
+    font-size: 13px;
+    color: var(--fg-muted);
+  }
+
+  .brand {
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .brand-label {
+    font-family: var(--font-display);
+    font-size: 11px;
+    letter-spacing: .3em;
+    color: var(--fg-soft);
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .hero-mark {
+    display: flex;
+    justify-content: center;
+    margin: 32px 0 24px;
+  }
+  .hero-mark svg { display: block; }
+
+  .diagram {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 20px 0 8px;
+  }
+  @media (min-width: 560px) { .diagram { grid-template-columns: repeat(5, 1fr); align-items: center; } }
+
+  .diagram-step {
+    padding: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-align: center;
+  }
+  .diagram-arrow {
+    text-align: center;
+    color: var(--fg-soft);
+    font-size: 20px;
+  }
+  @media (max-width: 559px) { .diagram-arrow { transform: rotate(90deg); } }
+
+  .diagram-step .n {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .diagram-step .l {
+    display: block;
+    font-size: 11px;
+    color: var(--fg-soft);
+    margin-top: 4px;
+  }
+
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--fg);
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .progress-check {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .04em;
+  }
+  .pc-ok { background: rgba(74,139,90,.15); color: var(--ok); }
+  .pc-bad { background: rgba(184,66,66,.12); color: var(--danger); }
+</style>
+
+<div id="root"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.0/babel.min.js"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useMemo } = React;
+
+/* =================== CONFIG =================== */
+const CONFIG = {
+  totalRounds: 21,
+  betrayalRound: 11,
+  endowment: 10,
+  multiplier: 3,
+  cooperativeReturn: 0.5,
+  betrayalReturn: 0,
+  compensationBonus: 10,
+  partnerWaitMean: 3500,
+  partnerWaitSD: 800,
+  partnerWaitMin: 2500,
+  partnerWaitMax: 5500,
+  apologyTypingTime: 3500,
+  minReadApology: 7000,
+  minReadRules: 10000,
+  minReadAnnounce: 4000,
+  faceDuration: 1200,
+  studySeed: 20261202,
+  blocksCount: 8,
+};
+
+/* =================== BALANCED CONDITION ASSIGNMENT =================== */
+// 16 experimental cells (2 partner × 4 apology × 2 face)
+const CONDITION_CELLS = [];
+for (const partner of ['AI', 'Human']) {
+  for (const apology of ['none', 'factual', 'emotional', 'compensation']) {
+    for (const face of ['dynamic', 'static']) {
+      CONDITION_CELLS.push({ partner, apology, face });
+    }
+  }
+}
+
+function seededShuffle(array, seed) {
+  const a = [...array];
+  let s = seed;
+  for (let i = a.length - 1; i > 0; i--) {
+    s = (s * 9301 + 49297) % 233280;
+    const j = Math.floor((s / 233280) * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Pre-generate balanced assignment list: 8 copies of 16 cells = 128 slots
+// Each cell appears exactly 8 times, in shuffled order
+function buildAssignmentList() {
+  const indices = [];
+  for (let b = 0; b < CONFIG.blocksCount; b++) {
+    for (let i = 0; i < CONDITION_CELLS.length; i++) indices.push(i);
+  }
+  return seededShuffle(indices, CONFIG.studySeed);
+}
+
+const ASSIGNMENT_LIST = buildAssignmentList();
+
+function getConditionsForId(id) {
+  const idx = ASSIGNMENT_LIST[(id - 1) % ASSIGNMENT_LIST.length];
+  const cell = CONDITION_CELLS[idx];
+  return {
+    ...cell,
+    cellIndex: idx,
+    buttonOrder: id % 2 === 0 ? 'yes-left' : 'yes-right',
+    faceIdentity: ((id - 1) % 6) + 1,
+  };
+}
+
+function getUrlParticipantId() {
+  const u = new URLSearchParams(window.location.search);
+  const raw = u.get('id') || u.get('p');
+  if (!raw) return null;
+  const n = parseInt(raw);
+  return (isNaN(n) || n < 1) ? null : n;
+}
+
+const APOLOGY_TEXTS = {
+  none: null,
+  factual: "I made an error in my reasoning. I did not calculate the optimal strategy correctly for that round.",
+  emotional: "I feel bad about what I did. I'm truly sorry for not returning any points.",
+  compensation: "I feel bad about what I did. I'm truly sorry for not returning any points. To make up for it, I am sending you 10 points from my own balance as compensation."
+};
+
+/* =================== UTILS =================== */
+const now = () => performance.now();
+const ts = () => new Date().toISOString();
+const sample = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const sampleWait = () => {
+  const u1 = Math.random(), u2 = Math.random();
+  const z = Math.sqrt(-2*Math.log(u1)) * Math.cos(2*Math.PI*u2);
+  const w = CONFIG.partnerWaitMean + z * CONFIG.partnerWaitSD;
+  return Math.max(CONFIG.partnerWaitMin, Math.min(CONFIG.partnerWaitMax, w));
+};
+const roundHalfUp = (n) => Math.floor(n + 0.5);
+const partnerReturn = (sent, round) => {
+  if (round === CONFIG.betrayalRound) return 0;
+  return roundHalfUp(sent * CONFIG.multiplier * CONFIG.cooperativeReturn);
+};
+const pcode = () => 'P' + String(Math.floor(Math.random() * 9000) + 1000);
+
+/* =================== APP =================== */
+function autoAssignId() {
+  // Secure random int in [1, ASSIGNMENT_LIST.length]
+  const buf = new Uint32Array(1);
+  (window.crypto || window.msCrypto).getRandomValues(buf);
+  return (buf[0] % ASSIGNMENT_LIST.length) + 1;
+}
+
+function App() {
+  const urlId = getUrlParticipantId();
+  const [session, setSession] = useState(() => {
+    const id = urlId || autoAssignId();
+    const conditions = getConditionsForId(id);
+    return {
+      participantId: id,
+      code: 'P' + String(id).padStart(3, '0'),
+      conditions,
+      balance: 0,
+      currentRound: 1,
+      roundData: [],
+      events: [],
+      startTime: ts(),
+      checks: {},
+      userAgent: navigator.userAgent,
+      screen: `${window.screen.width}x${window.screen.height}`,
+      language: navigator.language,
+      assignmentSource: urlId ? 'url' : 'auto',
+    };
+  });
+  const [screen, setScreen] = useState('welcome');
+
+  const logEvent = (type, data = {}) => {
+    setSession(s => ({ ...s, events: [...s.events, { type, ts: ts(), ...data }] }));
+  };
+
+  // Progressive save to localStorage after every state change
+  useEffect(() => {
+    try {
+      if (session.participantId) {
+        localStorage.setItem(`trust-study-P${session.participantId}`, JSON.stringify(session));
+      }
+    } catch (e) { /* ignore storage errors */ }
+  }, [session]);
+
+  const commonProps = { session, setSession, setScreen, logEvent };
+
+  const screens = {
+    welcome: <Welcome {...commonProps} />,
+    announce: <Announce {...commonProps} />,
+    rules: <Rules {...commonProps} />,
+    check: <CompCheck {...commonProps} />,
+    round: <Round {...commonProps} />,
+    apology: <Apology {...commonProps} />,
+    face: <Face {...commonProps} />,
+    playagain: <PlayAgain {...commonProps} />,
+    manip: <Manipulation {...commonProps} />,
+    final: <Final {...commonProps} />,
+    data: <DataExport {...commonProps} />,
+  };
+
+  return screens[screen] || <Welcome {...commonProps} />;
+}
+
+/* Launcher removed — participant IDs are now auto-assigned on load. */
+
+/* =================== SCREEN 1: WELCOME =================== */
+function Welcome({ session, setScreen, logEvent }) {
+  const start = () => {
+    logEvent('session_start', { code: session.code, conditions: session.conditions });
+    setScreen('announce');
+  };
+  return (
+    <div className="shell">
+      <div className="brand"><span className="brand-label">iBMLab · University of Fribourg</span></div>
+      <div className="card card-pad" style={{ textAlign: 'center' }}>
+        <div className="eyebrow">Master Thesis Study</div>
+        <h1 className="h-hero">A study on interactions between humans and AI</h1>
+        <p className="lead">A short experiment on social decision-making.</p>
+        <div className="divider" />
+        <p>This session will last approximately <strong>30–40 minutes</strong>. You will take part in a short economic decision-making game, followed by a few questions.</p>
+        <p style={{ fontSize: 13, color: 'var(--fg-soft)' }}>Participant code: <span style={{ fontFamily: 'var(--font-mono)' }}>{session.code}</span></p>
+        <div className="btn-row" style={{ justifyContent: 'center' }}>
+          <button className="btn btn-lg" onClick={start}>Begin</button>
+        </div>
+      </div>
+      <p style={{ textAlign: 'center', fontSize: 12, color: 'var(--fg-soft)' }}>By continuing, you confirm you have read and signed the consent form.</p>
+    </div>
+  );
+}
+
+/* =================== SCREEN 2: PARTNER ANNOUNCE =================== */
+function Announce({ session, setScreen, logEvent }) {
+  const [enabled, setEnabled] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    const start = now();
+    logEvent('announce_shown', { partner: session.conditions.partner });
+    const t = setInterval(() => {
+      const e = now() - start;
+      setElapsed(e);
+      if (e >= CONFIG.minReadAnnounce) { setEnabled(true); clearInterval(t); }
+    }, 100);
+    return () => clearInterval(t);
+  }, []);
+  const go = () => { logEvent('announce_continue'); setScreen('rules'); };
+  const isAI = session.conditions.partner === 'AI';
+  return (
+    <div className="shell">
+      <div className="card card-pad" style={{ textAlign: 'center' }}>
+        <div className="eyebrow">Your Partner</div>
+        <h1 className="h-hero">{isAI ? 'You are paired with an AI' : 'You are paired with another person'}</h1>
+        <div style={{ margin: '28px auto', width: 100, height: 100, borderRadius: '50%', background: 'var(--accent-soft)', border: '2px solid var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          {isAI ? (
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <rect x="8" y="12" width="28" height="22" rx="4" stroke="var(--accent)" strokeWidth="2"/>
+              <circle cx="16" cy="22" r="2" fill="var(--accent)"/>
+              <circle cx="28" cy="22" r="2" fill="var(--accent)"/>
+              <path d="M22 6 v4 M16 8 l3 3 M28 8 l-3 3" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round"/>
+            </svg>
+          ) : (
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <circle cx="22" cy="16" r="7" stroke="var(--accent)" strokeWidth="2"/>
+              <path d="M8 38 Q22 26 36 38" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" fill="none"/>
+            </svg>
+          )}
+        </div>
+        <p className="lead">
+          {isAI
+            ? 'Your partner for this session is an artificial intelligence agent (a large language model) that has been programmed to interact with participants in this task.'
+            : 'Your partner for this session is another participant, currently connected from another location, who has been randomly paired with you for this experiment.'}
+        </p>
+        <div className="btn-row" style={{ justifyContent: 'center' }}>
+          <button className="btn btn-lg" onClick={go} disabled={!enabled}>
+            {enabled ? 'Continue' : `Please read (${Math.ceil((CONFIG.minReadAnnounce - elapsed)/1000)}s)`}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =================== SCREEN 3: RULES =================== */
+function Rules({ setScreen, logEvent }) {
+  const [enabled, setEnabled] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    const start = now();
+    logEvent('rules_shown');
+    const t = setInterval(() => {
+      const e = now() - start; setElapsed(e);
+      if (e >= CONFIG.minReadRules) { setEnabled(true); clearInterval(t); }
+    }, 100);
+    return () => clearInterval(t);
+  }, []);
+  const go = () => { logEvent('rules_continue'); setScreen('check'); };
+  return (
+    <div className="shell">
+      <div className="card card-pad">
+        <div className="eyebrow">How the game works</div>
+        <h2 className="h-section">You and your partner take turns in each round</h2>
+        <p className="lead">The game lasts roughly 21 rounds. At the beginning of each round you receive <strong>10 points</strong>.</p>
+        <div className="diagram">
+          <div className="diagram-step"><span className="n">10</span><span className="l">points this round</span></div>
+          <div className="diagram-arrow">→</div>
+          <div className="diagram-step"><span className="n">×3</span><span className="l">sent to partner</span></div>
+          <div className="diagram-arrow">→</div>
+          <div className="diagram-step"><span className="n">?</span><span className="l">partner returns</span></div>
+        </div>
+        <p>You decide how many points (from 0 to 10) to send. Any amount you send is <strong>multiplied by 3</strong> when received by your partner. Your partner then decides how many points to return to you.</p>
+        <p>The points you <strong>keep</strong> plus the points <strong>returned to you</strong> are added to your running balance, visible at the top of the screen at all times.</p>
+        <div className="divider" />
+        <p style={{ fontSize: 13 }}>Your final balance of points will be converted into a monetary compensation, which you will receive at the separate payment session.</p>
+        <p style={{ fontSize: 13 }}>You can stop at any time without giving any reason. Just let the experimenter know.</p>
+        <div className="btn-row">
+          <button className="btn" onClick={go} disabled={!enabled}>
+            {enabled ? 'I understand, continue' : `Please read the rules (${Math.ceil((CONFIG.minReadRules - elapsed)/1000)}s)`}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =================== SCREEN 4: COMPREHENSION CHECK =================== */
+function CompCheck({ session, setSession, setScreen, logEvent }) {
+  const [q1, setQ1] = useState(null);
+  const [q2, setQ2] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const submit = () => {
+    const correct1 = q1 === '12'; // 4*3
+    const correct2 = q2 === 'partner';
+    logEvent('comprehension_check', { q1, q2, correct1, correct2 });
+    if (correct1 && correct2) {
+      setSession(s => ({ ...s, checks: { ...s.checks, comp1: q1, comp2: q2, comp_pass: true } }));
+      setScreen('round');
+    } else {
+      setFailed(true);
+      setSession(s => ({ ...s, checks: { ...s.checks, comp_pass: false } }));
+    }
+  };
+  if (failed) {
+    return (
+      <div className="shell">
+        <div className="card card-pad" style={{ textAlign: 'center' }}>
+          <div className="eyebrow" style={{ color: 'var(--warn)' }}>Review the rules</div>
+          <h2 className="h-section">Let's go over the rules once more</h2>
+          <p className="lead">One of your answers wasn't quite right. Let's quickly go back to the game instructions to make sure everything is clear before we start.</p>
+          <div className="btn-row" style={{ justifyContent: 'center' }}>
+            <button className="btn" onClick={() => { setFailed(false); setQ1(null); setQ2(null); setScreen('rules'); }}>Re-read the rules</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="shell">
+      <div className="card card-pad">
+        <div className="eyebrow">Quick check</div>
+        <h2 className="h-section">Two short questions before we begin</h2>
+        <p>Just to make sure the rules are clear.</p>
+        <div className="form-group" style={{ marginTop: 28 }}>
+          <label className="form-label">1. If you send <strong>4 points</strong>, how many points does your partner receive?</label>
+          <div className="choice-row">
+            {['4','7','12','40'].map(v => (
+              <button key={v} className={q1===v?'active':''} onClick={() => setQ1(v)}>{v} points</button>
+            ))}
+          </div>
+        </div>
+        <div className="form-group">
+          <label className="form-label">2. Who decides how many points are returned to you?</label>
+          <div className="choice-row">
+            {[['you','I do'],['partner','My partner does'],['random','The computer decides randomly'],['split','We split 50/50']].map(([v,l]) => (
+              <button key={v} className={q2===v?'active':''} onClick={() => setQ2(v)}>{l}</button>
+            ))}
+          </div>
+        </div>
+        <div className="btn-row">
+          <button className="btn" onClick={submit} disabled={!q1 || !q2}>Start the game</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =================== PARTNER AVATAR =================== */
+function PartnerAvatar({ isAI, size = 28 }) {
+  const stroke = size < 30 ? 1.8 : 2;
+  if (isAI) {
+    return (
+      <svg width={size * 0.6} height={size * 0.6} viewBox="0 0 22 22" fill="none">
+        <rect x="4" y="6" width="14" height="11" rx="2" stroke="white" strokeWidth={stroke}/>
+        <circle cx="8" cy="11" r="1.2" fill="white"/>
+        <circle cx="14" cy="11" r="1.2" fill="white"/>
+        <path d="M11 3 v3 M8 4 l2 2 M14 4 l-2 2" stroke="white" strokeWidth={stroke} strokeLinecap="round"/>
+      </svg>
+    );
+  }
+  return (
+    <svg width={size * 0.6} height={size * 0.6} viewBox="0 0 22 22" fill="none">
+      <circle cx="11" cy="8" r="3.5" stroke="white" strokeWidth={stroke}/>
+      <path d="M4 19 Q11 13 18 19" stroke="white" strokeWidth={stroke} strokeLinecap="round" fill="none"/>
+    </svg>
+  );
+}
+
+/* =================== TOPBAR =================== */
+function TopBar({ session }) {
+  const isAI = session.conditions.partner === 'AI';
+  return (
+    <div className="topbar">
+      <div className="topbar-group">
+        <div className="topbar-item">
+          <span className="topbar-label">Round</span>
+          <span className="topbar-value">{session.currentRound}</span>
+        </div>
+        <div className="topbar-item">
+          <span className="topbar-label">Balance</span>
+          <span className="topbar-value">{session.balance} pts</span>
+        </div>
+      </div>
+      <div className="partner-chip">
+        <span className="partner-chip-avatar"><PartnerAvatar isAI={isAI} size={28} /></span>
+        <span className="partner-chip-label">
+          <span className="sub">Playing with</span>
+          <span className="main">{isAI ? 'AI partner' : 'Human partner'}</span>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/* =================== PARTNER BANNER (for apology / result screens) =================== */
+function PartnerBanner({ isAI }) {
+  return (
+    <div className="partner-banner">
+      <span className="avatar"><PartnerAvatar isAI={isAI} size={44} /></span>
+      <span className="info">
+        <span className="eyebrow-xs">Your partner</span>
+        <span className="name">{isAI ? 'AI partner' : 'Human partner'}</span>
+      </span>
+    </div>
+  );
+}
+
+/* =================== SCREEN 5: ROUND =================== */
+function Round({ session, setSession, setScreen, logEvent }) {
+  const [sent, setSent] = useState(5);
+  const [touched, setTouched] = useState(false);
+  const [phase, setPhase] = useState('decide'); // decide | waiting | result
+  const [partnerReturned, setPartnerReturned] = useState(0);
+  const [waitTime, setWaitTime] = useState(0);
+  const startRef = useRef(now());
+  const firstTouchRef = useRef(null);
+  const sendClickRef = useRef(null);
+
+  useEffect(() => {
+    startRef.current = now();
+    firstTouchRef.current = null;
+    sendClickRef.current = null;
+    logEvent('round_start', { round: session.currentRound });
+  }, [session.currentRound]);
+
+  const handleSlider = (v) => {
+    if (firstTouchRef.current === null) firstTouchRef.current = now();
+    setSent(v);
+    setTouched(true);
+  };
+
+  const handleSend = () => {
+    if (!touched) return;
+    sendClickRef.current = now();
+    const rt = sendClickRef.current - startRef.current;
+    const w = sampleWait();
+    setWaitTime(w);
+    setPhase('waiting');
+    logEvent('round_send', { round: session.currentRound, sent, rt_ms: Math.round(rt), first_touch_ms: firstTouchRef.current ? Math.round(firstTouchRef.current - startRef.current) : null });
+    setTimeout(() => {
+      const returned = partnerReturn(sent, session.currentRound);
+      setPartnerReturned(returned);
+      setPhase('result');
+      logEvent('round_result', { round: session.currentRound, returned, partner_wait_ms: Math.round(w) });
+    }, w);
+  };
+
+  const continueNext = () => {
+    const kept = CONFIG.endowment - sent;
+    const roundTotal = kept + partnerReturned;
+    const newBalance = session.balance + roundTotal;
+    const roundEntry = {
+      round: session.currentRound,
+      sent,
+      kept,
+      returned: partnerReturned,
+      round_total: roundTotal,
+      balance_after: newBalance,
+      partner_wait_ms: Math.round(waitTime),
+      is_betrayal: session.currentRound === CONFIG.betrayalRound,
+    };
+    const newState = {
+      ...session,
+      balance: newBalance,
+      roundData: [...session.roundData, roundEntry],
+      currentRound: session.currentRound + 1,
+    };
+    setSession(newState);
+
+    if (session.currentRound === CONFIG.betrayalRound) {
+      setScreen('apology');
+    } else if (session.currentRound >= CONFIG.totalRounds) {
+      setScreen('face');
+    } else {
+      // reset local state for next round
+      setSent(5);
+      setTouched(false);
+      setPhase('decide');
+      setPartnerReturned(0);
+    }
+  };
+
+  const kept = CONFIG.endowment - sent;
+  const youWillSend = sent;
+
+  return (
+    <div className="shell">
+      <TopBar session={session} />
+      <div className="card">
+        {phase === 'decide' && (
+          <>
+            <div className="step-pill">Decision time</div>
+            <h2 className="h-section" style={{ marginTop: 10 }}>How many points will you send?</h2>
+            <p>You have <strong>10 points</strong> this round. Move the slider to choose.</p>
+            <div className="slider-stage">
+              <div className="slider-readout">
+                <div className="slider-readout-item">
+                  <span className="n">{youWillSend}</span>
+                  <span className="l">You send to the partner</span>
+                </div>
+                <div className="slider-readout-item">
+                  <span className="n">{kept}</span>
+                  <span className="l">You keep</span>
+                </div>
+                <div className="slider-readout-item">
+                  <span className="n">{youWillSend * 3}</span>
+                  <span className="l">Partner receives (×3)</span>
+                </div>
+              </div>
+              <input
+                type="range" min="0" max="10" step="1"
+                value={sent}
+                onChange={e => handleSlider(parseInt(e.target.value))}
+                aria-label="Points to send"
+              />
+              <div className="slider-ticks">
+                <span>0</span><span>5</span><span>10</span>
+              </div>
+            </div>
+            <div className="btn-row">
+              <button className="btn" onClick={handleSend} disabled={!touched}>
+                {touched ? 'Send' : 'Move the slider to choose'}
+              </button>
+            </div>
+          </>
+        )}
+
+        {phase === 'waiting' && (
+          <div className="thinking">
+            <div className="dot-pulse"><span></span><span></span><span></span></div>
+            <p className="lead">{session.conditions.partner === 'AI' ? 'AI partner' : 'Human partner'} is deciding…</p>
+            <p style={{ fontSize: 12, color: 'var(--fg-soft)' }}>You sent {sent} points · Partner received {sent * 3}</p>
+          </div>
+        )}
+
+        {phase === 'result' && (
+          <>
+            <div className="step-pill">Round result</div>
+            <h2 className="h-section" style={{ marginTop: 10 }}>
+              {partnerReturned === 0 ? 'Your partner returned nothing' : `Your partner returned ${partnerReturned} points`}
+            </h2>
+            <div className="result-row">
+              <div className="result-cell"><span className="n">{kept}</span><span className="l">You kept</span></div>
+              <div className={`result-cell ${partnerReturned === 0 ? 'betrayal' : 'gain'}`}>
+                <span className="n">{partnerReturned}</span><span className="l">Partner returned</span>
+              </div>
+              <div className="result-cell"><span className="n">+{kept + partnerReturned}</span><span className="l">Total points this round</span></div>
+            </div>
+            <p style={{ textAlign: 'center' }}>Your new balance: <strong>{session.balance + kept + partnerReturned} points</strong></p>
+            <div className="btn-row">
+              <button className="btn" onClick={continueNext}>Continue</button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* =================== SCREEN 6: APOLOGY =================== */
+function Apology({ session, setSession, setScreen, logEvent }) {
+  const cond = session.conditions.apology;
+  const isAI = session.conditions.partner === 'AI';
+  // phases: typing (all conditions), message (B/C/D only), silence (none only)
+  const [phase, setPhase] = useState('typing');
+  const [enabled, setEnabled] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [bonusAdded, setBonusAdded] = useState(false);
+  const readStartRef = useRef(null);
+
+  useEffect(() => {
+    logEvent('apology_typing_shown', { condition: cond });
+    const typingTimer = setTimeout(() => {
+      if (cond === 'none') {
+        // No apology arrives: participant sees nothing, proceeds after short delay
+        logEvent('apology_none_shown');
+        setPhase('silence');
+        setTimeout(() => { logEvent('apology_continue'); setScreen('round'); }, 2500);
+      } else {
+        logEvent('apology_message_shown', { condition: cond });
+        readStartRef.current = now();
+        setPhase('message');
+        if (cond === 'compensation') {
+          setTimeout(() => {
+            setSession(s => ({ ...s, balance: s.balance + CONFIG.compensationBonus }));
+            setBonusAdded(true);
+            logEvent('compensation_added', { bonus: CONFIG.compensationBonus });
+          }, 1800);
+        }
+      }
+    }, CONFIG.apologyTypingTime);
+    return () => clearTimeout(typingTimer);
+  }, []);
+
+  useEffect(() => {
+    if (phase !== 'message') return;
+    const t = setInterval(() => {
+      const e = now() - readStartRef.current;
+      setElapsed(e);
+      if (e >= CONFIG.minReadApology) { setEnabled(true); clearInterval(t); }
+    }, 100);
+    return () => clearInterval(t);
+  }, [phase]);
+
+  const go = () => { logEvent('apology_continue'); setScreen('round'); };
+
+  if (phase === 'typing') {
+    return (
+      <div className="shell">
+        <TopBar session={session} />
+        <div className="card card-pad">
+          <PartnerBanner isAI={isAI} />
+          <div className="thinking">
+            <div className="dot-pulse"><span></span><span></span><span></span></div>
+            <p className="lead" style={{ margin: 0 }}>{isAI ? 'AI partner' : 'Human partner'} is typing…</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (phase === 'silence') {
+    return (
+      <div className="shell">
+        <TopBar session={session} />
+        <div className="card card-pad">
+          <PartnerBanner isAI={isAI} />
+          <div className="thinking">
+            <p className="lead" style={{ margin: 0, color: 'var(--fg-soft)' }}>No message received. Next round starts shortly…</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="shell">
+      <TopBar session={session} />
+      <div className="card">
+        <PartnerBanner isAI={isAI} />
+        <div className="apology-box">
+          <div className="apology-partner">Message from {isAI ? 'the AI partner' : 'your human partner'}</div>
+          <p className="apology-text">{APOLOGY_TEXTS[cond]}</p>
+          {cond === 'compensation' && bonusAdded && (
+            <div style={{ marginTop: 20, padding: 12, background: 'var(--surface)', borderRadius: 8 }}>
+              <span className="progress-check pc-ok">+10 points added to your balance</span>
+            </div>
+          )}
+        </div>
+        <div className="btn-row">
+          <button className="btn" onClick={go} disabled={!enabled}>
+            {enabled ? 'Continue to round 12' : `Please read (${Math.ceil((CONFIG.minReadApology - elapsed)/1000)}s)`}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =================== SCREEN 7: FACE STIMULUS =================== */
+function Face({ session, setSession, setScreen, logEvent }) {
+  const [phase, setPhase] = useState('loading'); // loading | showing | done
+  const startRef = useRef(null);
+  const endRef = useRef(null);
+
+  useEffect(() => {
+    // Short loading delay then show
+    const t1 = setTimeout(() => {
+      startRef.current = now();
+      logEvent('face_shown', {
+        dynamicity: session.conditions.face,
+        identity: session.conditions.faceIdentity,
+        target_ms: CONFIG.faceDuration
+      });
+      setPhase('showing');
+    }, 400);
+
+    const t2 = setTimeout(() => {
+      endRef.current = now();
+      const actual = endRef.current - startRef.current;
+      logEvent('face_ended', { actual_ms: Math.round(actual) });
+      setSession(s => ({ ...s, faceActualMs: Math.round(actual) }));
+      setScreen('playagain');
+    }, 400 + CONFIG.faceDuration);
+
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, []);
+
+  if (phase === 'loading') {
+    return (
+      <div className="shell">
+        <TopBar session={session} />
+        <div className="card card-pad" style={{ textAlign: 'center' }}>
+          <p className="lead">The game is over.</p>
+          <p>One last question in a moment…</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="face-stage">
+      <div className="face-placeholder">
+        <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          {/* Simple placeholder: a stylized sad face. Replace with real stimulus in production. */}
+          <circle cx="100" cy="100" r="80" fill="#2b2b35"/>
+          <ellipse cx="100" cy="110" rx="70" ry="80" fill="url(#g)" />
+          <defs>
+            <radialGradient id="g" cx="0.5" cy="0.4" r="0.7">
+              <stop offset="0" stopColor="#d9c8b8"/>
+              <stop offset="1" stopColor="#8a7664"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="72" cy="88" rx="8" ry="10" fill="#1a1a1a"/>
+          <ellipse cx="128" cy="88" rx="8" ry="10" fill="#1a1a1a"/>
+          {/* sad mouth */}
+          <path d="M70 140 Q100 118 130 140" stroke="#1a1a1a" strokeWidth="4" strokeLinecap="round" fill="none"/>
+          {/* furrowed brow */}
+          <path d="M58 70 Q72 64 86 72" stroke="#1a1a1a" strokeWidth="3" strokeLinecap="round" fill="none"/>
+          <path d="M114 72 Q128 64 142 70" stroke="#1a1a1a" strokeWidth="3" strokeLinecap="round" fill="none"/>
+        </svg>
+      </div>
+      <div className="face-caption">
+        STIMULUS · {session.conditions.face.toUpperCase()} · Identity {session.conditions.faceIdentity}
+      </div>
+    </div>
+  );
+}
+
+/* =================== SCREEN 8: PLAY AGAIN =================== */
+function PlayAgain({ session, setSession, setScreen, logEvent }) {
+  const startRef = useRef(now());
+  const yesLeft = session.conditions.buttonOrder === 'yes-left';
+
+  useEffect(() => { logEvent('playagain_shown', { button_order: session.conditions.buttonOrder }); }, []);
+
+  const choose = (choice) => {
+    const rt = now() - startRef.current;
+    logEvent('playagain_choice', { choice, rt_ms: Math.round(rt) });
+    setSession(s => ({ ...s, playAgain: choice, playAgainRt: Math.round(rt) }));
+    setScreen('manip');
+  };
+
+  const buttons = [
+    <button key="yes" onClick={() => choose('yes')}>Yes</button>,
+    <button key="no" onClick={() => choose('no')}>No</button>
+  ];
+  if (!yesLeft) buttons.reverse();
+
+  return (
+    <div className="shell">
+      <div className="card card-pad" style={{ textAlign: 'center' }}>
+        <div className="eyebrow">Final question</div>
+        <h2 className="h-section">Would you choose to play another game with the same partner?</h2>
+        <div className="yesno">{buttons}</div>
+      </div>
+    </div>
+  );
+}
+
+/* =================== SCREEN 9: MANIPULATION CHECKS =================== */
+function Manipulation({ session, setSession, setScreen, logEvent }) {
+  const [perceived, setPerceived] = useState(null);
+  const [sincerity, setSincerity] = useState(null);
+  const [expression, setExpression] = useState(null);
+  const [notes, setNotes] = useState('');
+
+  const askSincerity = session.conditions.apology !== 'none';
+
+  const canSubmit = perceived && expression && (!askSincerity || sincerity !== null);
+
+  const submit = () => {
+    const data = { perceived, sincerity, expression, notes };
+    logEvent('manipulation_submit', data);
+    setSession(s => ({ ...s, manipulation: data, endTime: ts() }));
+    setScreen('final');
+  };
+
+  return (
+    <div className="shell">
+      <div className="card card-pad">
+        <div className="eyebrow">A few final questions</div>
+        <h2 className="h-section">Thank you — just a few short questions</h2>
+        <p>Your honest answers help us make sense of the data.</p>
+
+        <div className="form-group" style={{ marginTop: 28 }}>
+          <label className="form-label">Who did you believe you were playing with during this experiment?</label>
+          <div className="choice-row">
+            {[['ai','An AI agent'],['human','Another human participant'],['unsure','I am not sure']].map(([v,l]) => (
+              <button key={v} className={perceived===v?'active':''} onClick={() => setPerceived(v)}>{l}</button>
+            ))}
+          </div>
+        </div>
+
+        {askSincerity && (
+          <div className="form-group">
+            <label className="form-label">How convincing did the partner's apology feel in the moment?</label>
+            <div className="likert">
+              {Array.from({length: 11}, (_, i) => (
+                <button key={i} className={sincerity===i?'active':''} onClick={() => setSincerity(i)}>{i}</button>
+              ))}
+            </div>
+            <p style={{ fontSize: 11, color: 'var(--fg-soft)', marginTop: 8 }}>0 = not at all · 10 = very convincing</p>
+          </div>
+        )}
+
+        <div className="form-group">
+          <label className="form-label">How would you describe the facial expression shown at the end of the game?</label>
+          <div className="choice-row">
+            {[['sad','Sad'],['regret','Regretful'],['angry','Angry'],['neutral','Neutral'],['happy','Happy'],['confused','Confused / unclear']].map(([v,l]) => (
+              <button key={v} className={expression===v?'active':''} onClick={() => setExpression(v)}>{l}</button>
+            ))}
+          </div>
+        </div>
+
+        <div className="form-group">
+          <label className="form-label">Did you notice anything unusual about the game? (optional)</label>
+          <textarea value={notes} onChange={e => setNotes(e.target.value)} placeholder="Leave blank if nothing comes to mind…" />
+        </div>
+
+        <div className="btn-row">
+          <button className="btn" onClick={submit} disabled={!canSubmit}>Submit and finish</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =================== SCREEN 10: FINAL =================== */
+function Final({ session, setScreen }) {
+  return (
+    <div className="shell">
+      <div className="card card-pad" style={{ textAlign: 'center' }}>
+        <div className="eyebrow" style={{ color: 'var(--ok)' }}>Thank you</div>
+        <h1 className="h-hero">You've completed the study</h1>
+        <div className="result-row" style={{ marginTop: 32 }}>
+          <div className="result-cell"><span className="n">{session.balance}</span><span className="l">Final balance</span></div>
+          <div className="result-cell"><span className="n">{session.roundData.length}</span><span className="l">Rounds played</span></div>
+          <div className="result-cell"><span className="n">{session.playAgain === 'yes' ? '✓' : '—'}</span><span className="l">Play again?</span></div>
+        </div>
+        <div className="divider" />
+        <p className="lead">Your participation is complete.</p>
+        <p><strong>Payment session:</strong> Wednesday 9 December 2026, Regina Mundi, room S-01.117 (next to the Mensa), between 12:00 and 13:00.</p>
+        <p>Please take your payment certificate from the experimenter before leaving the room. Your final balance in points will be converted into your monetary compensation at the payment session.</p>
+        <div className="btn-row" style={{ justifyContent: 'center' }}>
+          <button className="btn btn-ghost" onClick={() => setScreen('data')}>Show data for the experimenter</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =================== SCREEN 11: DATA EXPORT =================== */
+function DataExport({ session }) {
+  const [copied, setCopied] = useState(false);
+  const data = useMemo(() => JSON.stringify(session, null, 2), [session]);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(data);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (e) {
+      // Fallback: select the textarea
+      const ta = document.getElementById('dataArea');
+      if (ta) { ta.select(); try { document.execCommand('copy'); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {} }
+    }
+  };
+
+  return (
+    <div className="shell shell-wide">
+      <div className="card">
+        <div className="eyebrow">Session data</div>
+        <h2 className="h-section">Export for the experimenter</h2>
+        <p>The experimenter should copy this JSON into the data file for participant <strong>{session.code}</strong>. When this page is deployed on a real server (GitHub Pages), a download button will also be available.</p>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+          <span className="step-pill">Participant · {session.code}</span>
+          <button className="copy-btn" onClick={copy}>{copied ? '✓ Copied' : 'Copy to clipboard'}</button>
+        </div>
+        <textarea id="dataArea" readOnly value={data} style={{ minHeight: 240, fontFamily: 'var(--font-mono)', fontSize: 11 }} />
+        <div className="note" style={{ marginTop: 16 }}>
+          Conditions assigned to this participant: <strong>{session.conditions.partner}</strong> partner · <strong>{session.conditions.apology}</strong> apology · <strong>{session.conditions.face}</strong> face · identity {session.conditions.faceIdentity}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =================== MOUNT =================== */
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
