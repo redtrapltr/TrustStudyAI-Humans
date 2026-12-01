@@ -495,42 +495,78 @@
   .result-cell.betrayal .n { color: var(--danger); }
   .result-cell.gain .n { color: var(--ok); }
 
-  .apology-box {
-    background: var(--surface-2);
-    border-radius: var(--radius-lg);
-    padding: 24px 28px;
+  /* Chat bubble — apology message */
+  .chat-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
     margin: 24px 0;
-    text-align: left;
-    position: relative;
-    border-left: 3px solid var(--accent);
+    padding-right: 40px;
   }
 
-  .apology-text {
-    font-size: 17px;
-    line-height: 1.6;
-    color: var(--fg);
-    margin: 0;
-    font-weight: 400;
-  }
-
-  .apology-partner {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 11px;
-    color: var(--fg-soft);
-    font-weight: 600;
-    margin-bottom: 14px;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-  }
-
-  .apology-partner::before {
-    content: "";
-    width: 6px;
-    height: 6px;
+  .chat-avatar {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     background: var(--accent);
+    color: white;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+  }
+
+  .chat-avatar svg { display: block; }
+
+  .chat-bubble {
+    position: relative;
+    background: var(--accent-soft);
+    border: 1.5px solid var(--accent);
+    padding: 14px 18px;
+    border-radius: 4px 18px 18px 18px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .chat-bubble-typing {
+    padding: 18px 22px;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+  }
+
+  .chat-sender {
+    font-size: 10px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .chat-text {
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--fg);
+    margin: 0;
+  }
+
+  .chat-timestamp {
+    margin-left: 56px;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--fg-soft);
+    letter-spacing: .02em;
+  }
+
+  .chat-compensation {
+    margin-top: 14px;
+    padding: 8px 12px;
+    background: var(--surface);
+    border-radius: 8px;
+    display: inline-block;
+    border: 1px solid var(--border);
   }
 
   .face-stage {
@@ -1403,12 +1439,14 @@ function Apology({ session, setSession, setScreen, logEvent }) {
     return (
       <div className="shell">
         <TopBar session={session} />
-        <div className="card card-pad">
-          <PartnerBanner isAI={isAI} />
-          <div className="thinking">
-            <div className="dot-pulse"><span></span><span></span><span></span></div>
-            <p className="lead" style={{ margin: 0 }}>{isAI ? 'AI partner' : 'Human partner'} is typing…</p>
+        <div className="card">
+          <div className="chat-row">
+            <div className="chat-avatar"><PartnerAvatar isAI={isAI} size={44} /></div>
+            <div className="chat-bubble chat-bubble-typing">
+              <div className="dot-pulse"><span></span><span></span><span></span></div>
+            </div>
           </div>
+          <div className="chat-timestamp">{isAI ? 'AI partner' : 'Human partner'} is typing…</div>
         </div>
       </div>
     );
@@ -1419,7 +1457,6 @@ function Apology({ session, setSession, setScreen, logEvent }) {
       <div className="shell">
         <TopBar session={session} />
         <div className="card card-pad">
-          <PartnerBanner isAI={isAI} />
           <div className="thinking">
             <p className="lead" style={{ margin: 0, color: 'var(--fg-soft)' }}>No message received. Next round starts shortly…</p>
           </div>
@@ -1432,15 +1469,17 @@ function Apology({ session, setSession, setScreen, logEvent }) {
     <div className="shell">
       <TopBar session={session} />
       <div className="card">
-        <PartnerBanner isAI={isAI} />
-        <div className="apology-box">
-          <div className="apology-partner">Message from {isAI ? 'the AI partner' : 'your human partner'}</div>
-          <p className="apology-text">{APOLOGY_TEXTS[cond]}</p>
-          {cond === 'compensation' && bonusAdded && (
-            <div style={{ marginTop: 20, padding: 12, background: 'var(--surface)', borderRadius: 8 }}>
-              <span className="progress-check pc-ok">+10 points added to your balance</span>
-            </div>
-          )}
+        <div className="chat-row">
+          <div className="chat-avatar"><PartnerAvatar isAI={isAI} size={44} /></div>
+          <div className="chat-bubble">
+            <div className="chat-sender">{isAI ? 'AI partner' : 'Human partner'}</div>
+            <p className="chat-text">{APOLOGY_TEXTS[cond]}</p>
+            {cond === 'compensation' && bonusAdded && (
+              <div className="chat-compensation">
+                <span className="progress-check pc-ok">+10 points added to your balance</span>
+              </div>
+            )}
+          </div>
         </div>
         <div className="btn-row">
           <button className="btn" onClick={go} disabled={!enabled}>
