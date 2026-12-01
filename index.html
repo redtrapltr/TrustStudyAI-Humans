@@ -846,18 +846,36 @@ const CONFIG = {
   cooperativeReturn: 0.5,
   betrayalReturn: 0,
   compensationBonus: 10,
-  partnerWaitMean: 3500,
-  partnerWaitSD: 800,
-  partnerWaitMin: 2500,
-  partnerWaitMax: 5500,
-  apologyTypingTime: 3500,
+  partnerWaitMean: 5000,
+  partnerWaitSD: 1500,
+  partnerWaitMin: 3000,
+  partnerWaitMax: 9000,
+  apologyTypingMean: 8000,
+  apologyTypingSD: 2000,
+  apologyTypingMin: 5000,
+  apologyTypingMax: 12000,
   minReadApology: 7000,
   minReadRules: 10000,
   minReadAnnounce: 4000,
   faceDuration: 1200,
   studySeed: 20261202,
   blocksCount: 8,
+  webhookUrl: 'https://script.google.com/macros/s/AKfycbyWms4zYYYhExAQL7pS4RebDNJhYEkzhhwwx5kesnFTJwEGVB5fxlQVQiASog-7p_Xm2g/exec',
 };
+
+async function sendToWebhook(data) {
+  try {
+    await fetch(CONFIG.webhookUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      body: JSON.stringify(data),
+    });
+    return true;
+  } catch (e) {
+    console.error('Webhook send failed', e);
+    return false;
+  }
+}
 
 /* =================== BALANCED CONDITION ASSIGNMENT =================== */
 // 8 experimental cells (2 partner × 4 apology)
@@ -920,12 +938,18 @@ const APOLOGY_TEXTS = {
 const now = () => performance.now();
 const ts = () => new Date().toISOString();
 const sample = (arr) => arr[Math.floor(Math.random() * arr.length)];
-const sampleWait = () => {
+const sampleNormal = (mean, sd, min, max) => {
   const u1 = Math.random(), u2 = Math.random();
   const z = Math.sqrt(-2*Math.log(u1)) * Math.cos(2*Math.PI*u2);
-  const w = CONFIG.partnerWaitMean + z * CONFIG.partnerWaitSD;
-  return Math.max(CONFIG.partnerWaitMin, Math.min(CONFIG.partnerWaitMax, w));
+  const w = mean + z * sd;
+  return Math.max(min, Math.min(max, w));
 };
+const sampleWait = () => sampleNormal(
+  CONFIG.partnerWaitMean, CONFIG.partnerWaitSD, CONFIG.partnerWaitMin, CONFIG.partnerWaitMax
+);
+const sampleTyping = () => sampleNormal(
+  CONFIG.apologyTypingMean, CONFIG.apologyTypingSD, CONFIG.apologyTypingMin, CONFIG.apologyTypingMax
+);
 const roundHalfUp = (n) => Math.floor(n + 0.5);
 const partnerReturn = (sent, round) => {
   if (round === CONFIG.betrayalRound) return 0;
@@ -1400,7 +1424,8 @@ function Apology({ session, setSession, setScreen, logEvent }) {
   const readStartRef = useRef(null);
 
   useEffect(() => {
-    logEvent('apology_typing_shown', { condition: cond });
+    const typingDuration = Math.round(sampleTyping());
+    logEvent('apology_typing_shown', { condition: cond, typing_ms: typingDuration });
     const typingTimer = setTimeout(() => {
       if (cond === 'none') {
         // No apology arrives: participant sees nothing, proceeds after short delay
@@ -1419,7 +1444,7 @@ function Apology({ session, setSession, setScreen, logEvent }) {
           }, 1800);
         }
       }
-    }, CONFIG.apologyTypingTime);
+    }, typingDuration);
     return () => clearTimeout(typingTimer);
   }, []);
 
@@ -1585,6 +1610,17 @@ function Manipulation({ session, setSession, setScreen, logEvent }) {
 
 /* =================== SCREEN 10: FINAL =================== */
 function Final({ session, setScreen }) {
+  const [uploadStatus, setUploadStatus] = useState('sending');
+  const attemptedRef = useRef(false);
+
+  useEffect(() => {
+    if (attemptedRef.current) return;
+    attemptedRef.current = true;
+    sendToWebhook(session).then(ok => {
+      setUploadStatus(ok ? 'sent' : 'failed');
+    });
+  }, []);
+
   return (
     <div className="shell">
       <div className="card card-pad" style={{ textAlign: 'center' }}>
@@ -1639,6 +1675,11 @@ function Final({ session, setScreen }) {
         <p>Your final balance in points will be converted into your monetary compensation at the payment session.</p>
         <div className="btn-row" style={{ justifyContent: 'center' }}>
           <button className="btn btn-ghost" onClick={() => setScreen('data')}>Show data for the experimenter</button>
+        </div>
+        <div style={{ marginTop: 20, fontSize: 11, color: 'var(--fg-soft)', fontFamily: 'var(--font-mono)' }}>
+          {uploadStatus === 'sending' && '⟳ saving…'}
+          {uploadStatus === 'sent' && '✓ data saved'}
+          {uploadStatus === 'failed' && '⚠ save failed — please notify the experimenter'}
         </div>
       </div>
     </div>
