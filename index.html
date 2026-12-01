@@ -865,10 +865,12 @@ const CONFIG = {
 
 async function sendToWebhook(data) {
   try {
+    const params = new URLSearchParams();
+    params.append('payload', JSON.stringify(data));
     await fetch(CONFIG.webhookUrl, {
       method: 'POST',
       mode: 'no-cors',
-      body: JSON.stringify(data),
+      body: params,
     });
     return true;
   } catch (e) {
@@ -1580,7 +1582,7 @@ function Manipulation({ session, setSession, setScreen, logEvent }) {
               <button key={i} className={humanlike===i?'active':''} onClick={() => setHumanlike(i)}>{i}</button>
             ))}
           </div>
-          <p style={{ fontSize: 11, color: 'var(--fg-soft)', marginTop: 8 }}>0 = very mechanical / robotic · 10 = very human-like</p>
+          <p style={{ fontSize: 11, color: 'var(--fg-soft)', marginTop: 8 }}>0 : very mechanical / robotic · 10 : very human-like</p>
         </div>
 
         {askSincerity && (
@@ -1591,7 +1593,7 @@ function Manipulation({ session, setSession, setScreen, logEvent }) {
                 <button key={i} className={sincerity===i?'active':''} onClick={() => setSincerity(i)}>{i}</button>
               ))}
             </div>
-            <p style={{ fontSize: 11, color: 'var(--fg-soft)', marginTop: 8 }}>0 = not at all · 10 = very convincing</p>
+            <p style={{ fontSize: 11, color: 'var(--fg-soft)', marginTop: 8 }}>0 : not at all · 10 : very convincing</p>
           </div>
         )}
 
@@ -1673,9 +1675,7 @@ function Final({ session, setScreen }) {
         <div className="divider" />
         <p><strong>Payment session:</strong> Wednesday 9 December 2026, Regina Mundi, room S-01.117 (next to the Mensa), between 12:00 and 13:00.</p>
         <p>Your final balance in points will be converted into your monetary compensation at the payment session.</p>
-        <div className="btn-row" style={{ justifyContent: 'center' }}>
-          <button className="btn btn-ghost" onClick={() => setScreen('data')}>Show data for the experimenter</button>
-        </div>
+        <p style={{ marginTop: 16, fontSize: 14, color: 'var(--fg-muted)' }}>You can now close this window and notify the experimenter that you have finished.</p>
         <div style={{ marginTop: 20, fontSize: 11, color: 'var(--fg-soft)', fontFamily: 'var(--font-mono)' }}>
           {uploadStatus === 'sending' && '⟳ saving…'}
           {uploadStatus === 'sent' && '✓ data saved'}
