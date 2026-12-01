@@ -1551,15 +1551,53 @@ function Final({ session, setScreen }) {
       <div className="card card-pad" style={{ textAlign: 'center' }}>
         <div className="eyebrow" style={{ color: 'var(--ok)' }}>Thank you</div>
         <h1 className="h-hero">You've completed the study</h1>
-        <div className="result-row" style={{ marginTop: 32 }}>
+
+        <div style={{
+          marginTop: 28,
+          padding: '28px 24px',
+          background: 'var(--accent-soft)',
+          border: '2px solid var(--accent)',
+          borderRadius: 'var(--radius-lg)',
+        }}>
+          <div style={{
+            fontSize: 11,
+            letterSpacing: '.18em',
+            textTransform: 'uppercase',
+            color: 'var(--accent)',
+            fontWeight: 700,
+            marginBottom: 8,
+          }}>Before you leave</div>
+          <div style={{
+            fontFamily: 'var(--font-display)',
+            fontSize: 16,
+            fontWeight: 600,
+            color: 'var(--fg)',
+            marginBottom: 12,
+          }}>Please write your participant code on your consent form</div>
+          <div style={{
+            fontFamily: 'var(--font-mono)',
+            fontSize: 48,
+            fontWeight: 700,
+            color: 'var(--accent)',
+            letterSpacing: '.04em',
+            marginTop: 8,
+          }}>{session.code}</div>
+          <div style={{
+            fontSize: 12,
+            color: 'var(--fg-muted)',
+            marginTop: 10,
+          }}>This code is how we will find you for the payment on 9 December.</div>
+        </div>
+
+        <div className="result-row" style={{ marginTop: 24 }}>
           <div className="result-cell"><span className="n">{session.balance}</span><span className="l">Final balance</span></div>
           <div className="result-cell"><span className="n">{session.roundData.length}</span><span className="l">Rounds played</span></div>
           <div className="result-cell"><span className="n">{session.playAgain === 'yes' ? '✓' : '—'}</span><span className="l">Play again?</span></div>
         </div>
+
         <div className="divider" />
-        <p className="lead">Your participation is complete.</p>
         <p><strong>Payment session:</strong> Wednesday 9 December 2026, Regina Mundi, room S-01.117 (next to the Mensa), between 12:00 and 13:00.</p>
-        <p>Please take your payment certificate from the experimenter before leaving the room. Your final balance in points will be converted into your monetary compensation at the payment session.</p>
+        <p>Your final balance in points will be converted into your monetary compensation at the payment session.</p>
         <div className="btn-row" style={{ justifyContent: 'center' }}>
           <button className="btn btn-ghost" onClick={() => setScreen('data')}>Show data for the experimenter</button>
         </div>
